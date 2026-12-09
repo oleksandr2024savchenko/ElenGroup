@@ -1,0 +1,13 @@
+---
+// Круглий значок з текстом по колу, що повільно обертається.
+interface Props { text: string; center: string; class?: string }
+const { text, center, class: cls } = Astro.props;
+const id = `seal-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class:list={['seal', cls]} aria-label={`${center} ${text}`} role="img">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <defs><path id={id} d="M50,50 m-39,0 a39,39 0 1,1 78,0 a39,39 0 1,1 -78,0" /></defs>
+    <text font-size="8.2"><textPath href={`#${id}`} textLength="242" lengthAdjust="spacing">{text}</textPath></text>
+  </svg>
+  <b aria-hidden="true">{center}</b>
+</div>

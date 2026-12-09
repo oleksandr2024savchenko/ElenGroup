@@ -13,9 +13,9 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .site-footer { background: #071f1a; color: var(--on-2); padding: 36px 0; font-size: 14.5px; }
+  .site-footer { padding: 36px 0 44px; font-size: 14.5px; color: var(--ink-2); }
   .site-footer .wrap { display: grid; gap: 6px; }
-  .site-footer b { color: var(--on); }
-  .site-footer .muted { color: var(--on-3); }
-  .site-footer a:hover { color: var(--on); }
+  .site-footer b { color: var(--ink); }
+  .site-footer a { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; transition: text-decoration-color .3s; }
+  .site-footer a:hover { text-decoration-color: currentColor; }
 </style>

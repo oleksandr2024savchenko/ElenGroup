@@ -1,5 +1,7 @@
 ---
-import '@fontsource-variable/onest';
+import '@fontsource-variable/onest/wght.css';
+import '@fontsource/playfair-display/500-italic.css';
+import onestCyr from '@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -17,16 +19,17 @@ const { title, description, cta } = Astro.props;
 <html lang="uk" class="no-js">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0A2D26" />
-    <link rel="icon" href={url('img/icon.png')} />
-    <link rel="apple-touch-icon" href={url('img/icon.png')} />
+    <meta name="theme-color" content="#F4EFE6" />
+    <link rel="preload" href={onestCyr} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={url('icon.png')} />
+    <link rel="apple-touch-icon" href={url('icon.png')} />
     <script is:inline>document.documentElement.classList.replace('no-js','js')</script>
   </head>
   <body>
-    <a class="sr-only" href="#main">Перейти до змісту</a>
+    <a class="skip" href="#main">Перейти до змісту</a>
     <Header cta={cta} />
     <main id="main">
       <slot />
@@ -34,24 +37,65 @@ const { title, description, cta } = Astro.props;
     <Footer />
 
     <script>
-      // Мобільне меню
-      const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
       const root = document.documentElement;
+
+      /* ---------- мобільне меню ---------- */
+      const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
       const setNav = (open: boolean) => {
         root.classList.toggle('nav-open', open);
         burger?.setAttribute('aria-expanded', String(open));
+        burger?.setAttribute('aria-label', open ? 'Закрити меню' : 'Відкрити меню');
       };
       burger?.addEventListener('click', () => setNav(!root.classList.contains('nav-open')));
-      document.querySelectorAll('#site-nav a').forEach((a) => a.addEventListener('click', () => setNav(false)));
+      document.querySelector('[data-backdrop]')?.addEventListener('click', () => setNav(false));
+      document.querySelectorAll('[data-mnav] a').forEach((a) => a.addEventListener('click', () => setNav(false)));
       addEventListener('keydown', (e) => e.key === 'Escape' && setNav(false));
+      matchMedia('(min-width: 1041px)').addEventListener('change', (e) => e.matches && setNav(false));
 
-      // Плавна поява блоків
+      /* ---------- шапка стає щільнішою після прокрутки ---------- */
+      const onScroll = () => root.classList.toggle('is-scrolled', scrollY > 24);
+      onScroll(); addEventListener('scroll', onScroll, { passive: true });
+
+      /* ---------- поява блоків: сусіди зʼявляються по черзі ---------- */
+      const reveals = document.querySelectorAll<HTMLElement>('.reveal');
+      reveals.forEach((el) => {
+        const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.classList.contains('reveal'));
+        el.style.setProperty('--i', String(Math.min(sibs.indexOf(el), 6)));
+      });
       const io = new IntersectionObserver((entries) => {
         entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
-      }, { rootMargin: '0px 0px -8% 0px' });
-      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      }, { rootMargin: '0px 0px 10% 0px', threshold: 0.01 });
+      reveals.forEach((el) => io.observe(el));
 
-      // Форми: поки без відправки (Telegram підключимо окремо)
+      /* ---------- фото проявляються після завантаження ---------- */
+      document.querySelectorAll<HTMLImageElement>('img[data-fade]').forEach((img) => {
+        const done = () => img.classList.add('is-loaded');
+        if (img.complete && img.naturalWidth) done();
+        else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); }
+      });
+
+      /* ---------- FAQ: плавне розгортання ---------- */
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.querySelectorAll<HTMLDetailsElement>('.faq details').forEach((d) => {
+        const sum = d.querySelector('summary')!;
+        const body = d.querySelector<HTMLElement>('.faq__a')!;
+        let anim: Animation | null = null;
+        sum.addEventListener('click', (e) => {
+          if (reduce) return;
+          e.preventDefault();
+          anim?.cancel();
+          const opening = !d.open;
+          if (opening) d.open = true;
+          const h = body.scrollHeight;
+          anim = body.animate(
+            [{ height: opening ? '0px' : `${h}px`, opacity: opening ? 0 : 1 }, { height: opening ? `${h}px` : '0px', opacity: opening ? 1 : 0 }],
+            { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          );
+          anim.onfinish = () => { if (!opening) d.open = false; anim = null; };
+        });
+      });
+
+      /* ---------- форми: поки без відправки (Telegram підключимо окремо) ---------- */
       document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
         form.addEventListener('submit', (e) => {
           e.preventDefault();

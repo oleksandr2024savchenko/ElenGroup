@@ -1,0 +1,32 @@
+---
+// Фото з оптимізацією: AVIF/WebP, кілька розмірів під екран, плавна поява після завантаження.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  name: string;            // файл у src/assets/img, напр. "h-olena.webp"
+  alt?: string;
+  sizes?: string;
+  eager?: boolean;         // для першого екрана
+  class?: string;
+}
+const { name, alt = '', sizes = '(max-width: 640px) 90vw, 33vw', eager = false, class: cls } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.{webp,jpg,png}', { eager: true });
+const src = files[`../assets/img/${name}`]?.default;
+if (!src) throw new Error(`Img: немає файлу src/assets/img/${name}`);
+const widths = [360, 540, 720, 960, 1200].filter((w) => w < src.width).concat(src.width);
+---
+<Picture
+  src={src}
+  alt={alt}
+  formats={['avif']}
+  fallbackFormat="webp"
+  quality={72}
+  widths={widths}
+  sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding={eager ? 'sync' : 'async'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  class={cls}
+  data-fade={eager ? undefined : ''}
+/>

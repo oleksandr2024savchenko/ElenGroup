@@ -2,14 +2,16 @@
 import Icon from './Icon.astro';
 import SectionHead from './SectionHead.astro';
 import { site } from '../data/site.js';
+interface Props { num?: string }
+const { num } = Astro.props;
 ---
-<section class="sec sec--dark" id="kontakty">
+<section class="sec sec--dark sheet" id="kontakty">
   <div class="wrap split split--top">
     <div>
-      <SectionHead eyebrow="Контакти" icon="pin" title="Бухгалтер і юрист у Хмельницькому">
+      <SectionHead num={num} eyebrow="Контакти" title="Бухгалтер і юрист <em>у Хмельницькому</em>">
         Пишіть або телефонуйте: домовимось про зустріч в офісі чи розберемо питання онлайн. Перша консультація безкоштовна.
       </SectionHead>
-      <div class="contact-list">
+      <div class="contact-list reveal">
         {site.phones.map((p) => (
           <a class="contact-item" href={`tel:${p.tel}`}>
             <span class="ico-badge"><Icon name="phone" /></span>
@@ -34,26 +36,41 @@ import { site } from '../data/site.js';
         </a>
       </div>
     </div>
-    <div class="contacts-side">
+    <div class="contacts-side reveal">
       <div class="btns">
         <a class="btn btn--gold" href={site.viber}><Icon name="chat" />Viber</a>
         <a class="btn btn--ghost" href={site.telegram} target="_blank" rel="noopener"><Icon name="send" />Telegram</a>
       </div>
-      <div class="map-ph" aria-hidden="true">
-        <Icon name="pin" />
-        <span>Тут буде карта</span>
-      </div>
+      <a class="visit" href={site.mapUrl} target="_blank" rel="noopener">
+        <span class="visit__k">Офіс</span>
+        <span class="visit__addr">проспект Миру, 56</span>
+        <span class="visit__city">Хмельницький</span>
+        <span class="visit__go">Прокласти маршрут <Icon name="arrow" /></span>
+      </a>
     </div>
   </div>
 </section>
 
 <style>
-  .contacts-side { display: grid; gap: 20px; }
+  .contacts-side { display: grid; gap: 16px; }
   .contacts-side .btn { flex: 1; }
-  .map-ph {
-    display: grid; place-items: center; align-content: center; gap: 10px; min-height: 320px; border-radius: var(--r-lg);
-    border: 1px dashed var(--line-d2); color: var(--on-3); font-size: 14px;
-    background: repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 12px, transparent 12px 24px);
+  .visit {
+    position: relative; display: grid; align-content: end; gap: 2px; min-height: 340px; padding: 30px;
+    border-radius: var(--r-lg); overflow: hidden; color: var(--deep);
+    background: var(--gold) radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,.35), transparent 60%);
+    transition: transform 0.5s var(--ease);
   }
-  .map-ph :global(.ico) { width: 28px; height: 28px; color: var(--gold); }
+  .visit::before {
+    content: ''; position: absolute; inset: 0; opacity: .18; pointer-events: none;
+    background-image: repeating-linear-gradient(0deg, transparent 0 38px, rgba(11,46,39,.5) 38px 39px), repeating-linear-gradient(90deg, transparent 0 38px, rgba(11,46,39,.5) 38px 39px);
+    -webkit-mask-image: radial-gradient(70% 70% at 70% 30%, #000, transparent); mask-image: radial-gradient(70% 70% at 70% 30%, #000, transparent);
+  }
+  .visit::after { content: ''; position: absolute; top: 28%; left: 66%; width: 16px; height: 16px; border-radius: 50%; background: var(--deep); box-shadow: 0 0 0 8px rgba(11,46,39,.18), 0 0 0 18px rgba(11,46,39,.08); }
+  .visit:hover { transform: translateY(-4px); }
+  .visit__k { font-size: 13px; font-weight: 600; opacity: .7; }
+  .visit__addr { font-weight: 750; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.05; letter-spacing: -0.035em; }
+  .visit__city { font-size: 16px; font-weight: 600; opacity: .8; }
+  .visit__go { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-weight: 700; font-size: 15px; }
+  .visit__go :global(.ico) { width: 18px; height: 18px; transition: transform .4s var(--ease); }
+  .visit:hover .visit__go :global(.ico) { transform: translateX(4px); }
 </style>
