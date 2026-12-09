@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+interface Props { items: { q: string; a: string }[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((i) => (
+    <details>
+      <summary>{i.q}<Icon name="plus" /></summary>
+      <div set:html={i.a} />
+    </details>
+  ))}
+</div>

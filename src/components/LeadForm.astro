@@ -1,0 +1,71 @@
+---
+// Універсальна форма заявки. Відправку (Telegram-бот) підключимо окремим кроком:
+// зараз форма показує повідомлення з телефоном замість відправки.
+import { site } from '../data/site.js';
+interface Group { name: string; label: string; options: string[] }
+interface Props {
+  id?: string;
+  kind: string;            // тип заявки: grant | check | consult
+  title: string;
+  subtitle?: string;
+  button: string;
+  groups?: Group[];
+  textarea?: { name: string; label: string; placeholder?: string };
+  bonuses?: boolean;       // показати поле з обраними бонусами (сторінка грантів)
+}
+const { id, kind, title, subtitle, button, groups = [], textarea, bonuses = false } = Astro.props;
+const contactWays = ['Дзвінок', 'Viber', 'Telegram'];
+const uid = `f-${kind}`;
+const phone = site.phones[0];
+---
+<div class="form-card" id={id}>
+  <h3>{title}</h3>
+  {subtitle && <p class="muted small">{subtitle}</p>}
+  <form class="form" data-lead-form data-kind={kind} novalidate>
+    <div class="field">
+      <label for={`${uid}-name`}>Імʼя</label>
+      <input class="input" id={`${uid}-name`} name="name" autocomplete="given-name" placeholder="Як до вас звертатися" required />
+    </div>
+    <div class="field">
+      <label for={`${uid}-phone`}>Телефон</label>
+      <input class="input" id={`${uid}-phone`} name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+380" required />
+    </div>
+    {groups.map((g, gi) => (
+      <fieldset class="field">
+        <legend>{g.label}</legend>
+        <div class="chips">
+          {g.options.map((o, oi) => (
+            <label class="chip"><input type="radio" name={g.name} value={o} checked={oi === 0} /><span>{o}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    {textarea && (
+      <div class="field">
+        <label for={`${uid}-msg`}>{textarea.label}</label>
+        <textarea class="input" id={`${uid}-msg`} name={textarea.name} placeholder={textarea.placeholder}></textarea>
+      </div>
+    )}
+    {bonuses && (
+      <div class="field">
+        <span class="field__label">Бонуси</span>
+        <input type="hidden" name="bonuses" data-bonus-value />
+        <p class="small muted" data-bonus-out>не обрано (можна відмітити вище)</p>
+      </div>
+    )}
+    <fieldset class="field">
+      <legend>Як зручніше звʼязатися</legend>
+      <div class="chips">
+        {contactWays.map((w, i) => (
+          <label class="chip"><input type="radio" name="contact" value={w} checked={i === 0} /><span>{w}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <button class="btn btn--green btn--block" type="submit">{button}</button>
+    <p class="form__status" role="status" data-status>
+      Онлайн-заявки підключаємо найближчим часом. Поки що зателефонуйте або напишіть:
+      <a href={`tel:${phone.tel}`}>{phone.display}</a>.
+    </p>
+    <p class="form__hint">Натискаючи кнопку, ви погоджуєтесь на обробку контактних даних.</p>
+  </form>
+</div>

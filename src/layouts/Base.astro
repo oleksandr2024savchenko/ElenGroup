@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/onest';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { url } from '../lib/url.js';
+
+interface Props {
+  title: string;
+  description: string;
+  cta?: { label: string; href: string };
+}
+const { title, description, cta } = Astro.props;
+// TODO (SEO-етап): canonical, og:*, JSON-LD LocalBusiness, sitemap
+---
+<!doctype html>
+<html lang="uk" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0A2D26" />
+    <link rel="icon" href={url('img/icon.png')} />
+    <link rel="apple-touch-icon" href={url('img/icon.png')} />
+    <script is:inline>document.documentElement.classList.replace('no-js','js')</script>
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Перейти до змісту</a>
+    <Header cta={cta} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // Мобільне меню
+      const burger = document.querySelector<HTMLButtonElement>('[data-burger]');
+      const root = document.documentElement;
+      const setNav = (open: boolean) => {
+        root.classList.toggle('nav-open', open);
+        burger?.setAttribute('aria-expanded', String(open));
+      };
+      burger?.addEventListener('click', () => setNav(!root.classList.contains('nav-open')));
+      document.querySelectorAll('#site-nav a').forEach((a) => a.addEventListener('click', () => setNav(false)));
+      addEventListener('keydown', (e) => e.key === 'Escape' && setNav(false));
+
+      // Плавна поява блоків
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Форми: поки без відправки (Telegram підключимо окремо)
+      document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!form.reportValidity()) return;
+          form.querySelector('[data-status]')?.classList.add('is-shown');
+        });
+      });
+    </script>
+  </body>
+</html>
