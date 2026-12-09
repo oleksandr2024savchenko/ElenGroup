@@ -1,0 +1,59 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { site } from '../data/site.js';
+---
+<section class="sec sec--dark" id="kontakty">
+  <div class="wrap split split--top">
+    <div>
+      <SectionHead eyebrow="Контакти" icon="pin" title="Бухгалтер і юрист у Хмельницькому">
+        Пишіть або телефонуйте: домовимось про зустріч в офісі чи розберемо питання онлайн. Перша консультація безкоштовна.
+      </SectionHead>
+      <div class="contact-list">
+        {site.phones.map((p) => (
+          <a class="contact-item" href={`tel:${p.tel}`}>
+            <span class="ico-badge"><Icon name="phone" /></span>
+            <span><b>{p.display}</b><small>{p.note}</small></span>
+            <Icon name="arrow" />
+          </a>
+        ))}
+        <a class="contact-item" href={site.mapUrl} target="_blank" rel="noopener">
+          <span class="ico-badge"><Icon name="pin" /></span>
+          <span><b>{site.address}</b><small>Відкрити в Google Maps</small></span>
+          <Icon name="arrow" />
+        </a>
+        <div class="contact-item">
+          <span class="ico-badge"><Icon name="clock" /></span>
+          <span><b>Години роботи</b><small>Графік уточнюється. Зараз запис за телефоном.</small></span>
+          <span></span>
+        </div>
+        <a class="contact-item" href={site.instagram.url} target="_blank" rel="noopener">
+          <span class="ico-badge"><Icon name="ig" /></span>
+          <span><b>{site.instagram.handle}</b><small>Instagram компанії · керівник {site.instagram.owner}</small></span>
+          <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+    <div class="contacts-side">
+      <div class="btns">
+        <a class="btn btn--gold" href={site.viber}><Icon name="chat" />Viber</a>
+        <a class="btn btn--ghost" href={site.telegram} target="_blank" rel="noopener"><Icon name="send" />Telegram</a>
+      </div>
+      <div class="map-ph" aria-hidden="true">
+        <Icon name="pin" />
+        <span>Тут буде карта</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contacts-side { display: grid; gap: 20px; }
+  .contacts-side .btn { flex: 1; }
+  .map-ph {
+    display: grid; place-items: center; align-content: center; gap: 10px; min-height: 320px; border-radius: var(--r-lg);
+    border: 1px dashed var(--line-d2); color: var(--on-3); font-size: 14px;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.02) 0 12px, transparent 12px 24px);
+  }
+  .map-ph :global(.ico) { width: 28px; height: 28px; color: var(--gold); }
+</style>

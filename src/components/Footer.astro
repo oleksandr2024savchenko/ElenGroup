@@ -1,0 +1,21 @@
+---
+import { site } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <p><b>{site.name}</b> · бухгалтерські та юридичні послуги, {site.city}</p>
+    <p class="muted">ФОП, ТОВ, ОСББ, гранти «Власна справа». {site.address}.
+      {site.phones.map((p, i) => <>{i > 0 && ', '}<a href={`tel:${p.tel}`}>{p.display}</a></>)}
+    </p>
+    <p class="muted small">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { background: #071f1a; color: var(--on-2); padding: 36px 0; font-size: 14.5px; }
+  .site-footer .wrap { display: grid; gap: 6px; }
+  .site-footer b { color: var(--on); }
+  .site-footer .muted { color: var(--on-3); }
+  .site-footer a:hover { color: var(--on); }
+</style>

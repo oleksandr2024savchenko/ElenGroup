@@ -1,0 +1,96 @@
+---
+// Карусель на CSS scroll-snap: свайп на телефоні, стрілки і крапки на будь-якому екрані.
+// perView: скільки слайдів видно на десктопі / планшеті / телефоні (дробове = видно край наступного).
+import Icon from './Icon.astro';
+interface Props { label: string; perView?: [number, number, number]; dark?: boolean }
+const { label, perView = [3, 2, 1.15], dark = false } = Astro.props;
+const [d, t, m] = perView;
+---
+<div class:list={['carousel', { 'carousel--dark': dark }]} style={`--pv-d:${d};--pv-t:${t};--pv-m:${m}`} data-carousel>
+  <div class="carousel__track" role="region" aria-label={label} tabindex="0" data-track>
+    <slot />
+  </div>
+  <div class="carousel__nav">
+    <div class="carousel__dots" data-dots aria-hidden="true"></div>
+    <div class="carousel__arrows">
+      <button type="button" class="carousel__btn" data-prev aria-label="Попередні"><Icon name="back" /></button>
+      <button type="button" class="carousel__btn" data-next aria-label="Наступні"><Icon name="arrow" /></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .carousel { --gap: 20px; --pv: var(--pv-d); position: relative; }
+  @media (max-width: 960px) { .carousel { --pv: var(--pv-t); } }
+  @media (max-width: 640px) { .carousel { --pv: var(--pv-m); --gap: 14px; } }
+
+  .carousel__track {
+    display: grid; grid-auto-flow: column; gap: var(--gap);
+    grid-auto-columns: calc((100% - (var(--pv) - 1) * var(--gap)) / var(--pv));
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding-block: 6px 18px;
+    /* на телефоні карусель виходить за поля, щоб було видно край наступної картки */
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  @media (min-width: 641px) { .carousel__track { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; } }
+  .carousel__track::-webkit-scrollbar { display: none; }
+  .carousel__track > :global(*) { scroll-snap-align: start; min-width: 0; }
+
+  .carousel__nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 6px; }
+  .carousel__dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .carousel__dots :global(button) { width: 8px; height: 8px; border-radius: 99px; background: var(--line-2); transition: all 0.3s var(--ease); padding: 0; }
+  .carousel__dots :global(button.is-active) { width: 24px; background: var(--green); }
+  .carousel__arrows { display: flex; gap: 8px; }
+  .carousel__btn {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--line-2); color: var(--ink); background: var(--card); transition: all 0.2s;
+  }
+  .carousel__btn:hover:not(:disabled) { background: var(--deep); color: var(--on); border-color: var(--deep); }
+  .carousel__btn:disabled { opacity: 0.35; cursor: default; }
+  .carousel__btn :global(.ico) { width: 18px; height: 18px; }
+
+  .carousel--dark .carousel__dots :global(button) { background: var(--line-d2); }
+  .carousel--dark .carousel__dots :global(button.is-active) { background: var(--gold); }
+  .carousel--dark .carousel__btn { background: transparent; color: var(--on); border-color: var(--line-d2); }
+  .carousel--dark .carousel__btn:hover:not(:disabled) { background: var(--gold); color: var(--deep); border-color: var(--gold); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const dotsBox = root.querySelector<HTMLElement>('[data-dots]')!;
+    const slides = () => [...track.children] as HTMLElement[];
+    const step = () => {
+      const [a, b] = slides();
+      return b ? b.offsetLeft - a.offsetLeft : track.clientWidth;
+    };
+    const gap = () => parseFloat(getComputedStyle(track).columnGap) || 0;
+    const inner = () => track.clientWidth - (parseFloat(getComputedStyle(track).paddingLeft) || 0) * 2;
+    const perPage = () => Math.max(1, Math.floor((inner() + gap() + 1) / step()));
+    const pages = () => Math.max(1, slides().length - perPage() + 1);
+    const current = () => Math.round(track.scrollLeft / step());
+    const go = (i: number) => track.scrollTo({ left: Math.max(0, Math.min(i, pages() - 1)) * step(), behavior: 'smooth' });
+
+    const buildDots = () => {
+      dotsBox.replaceChildren(...Array.from({ length: pages() }, (_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.tabIndex = -1; d.addEventListener('click', () => go(i));
+        return d;
+      }));
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+      const c = track.scrollLeft >= max ? pages() - 1 : current();
+      [...dotsBox.children].forEach((d, i) => d.classList.toggle('is-active', i === c));
+      root.querySelector<HTMLElement>('.carousel__nav')!.hidden = pages() <= 1;
+    };
+    prev.addEventListener('click', () => go(current() - perPage()));
+    next.addEventListener('click', () => go(current() + perPage()));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    new ResizeObserver(() => { buildDots(); update(); }).observe(track);
+  });
+</script>
