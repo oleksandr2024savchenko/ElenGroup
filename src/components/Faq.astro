@@ -5,9 +5,9 @@ const { items } = Astro.props;
 ---
 <div class="faq">
   {items.map((i) => (
-    <details>
-      <summary>{i.q}<Icon name="plus" /></summary>
-      <div set:html={i.a} />
+    <details class="reveal">
+      <summary>{i.q}<i aria-hidden="true"><Icon name="plus" /></i></summary>
+      <div class="faq__a"><div set:html={i.a} /></div>
     </details>
   ))}
 </div>

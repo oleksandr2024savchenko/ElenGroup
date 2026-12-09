@@ -6,6 +6,8 @@ import LeadForm from '../components/LeadForm.astro';
 import Faq from '../components/Faq.astro';
 import Contacts from '../components/Contacts.astro';
 import Carousel from '../components/Carousel.astro';
+import Img from '../components/Img.astro';
+import Seal from '../components/Seal.astro';
 import { url } from '../lib/url.js';
 
 const services = [
@@ -80,35 +82,47 @@ const faq = [
   <section class="hero">
     <div class="wrap hero__grid">
       <div class="hero__text">
-        <span class="eyebrow">Бухгалтер і юрист · Хмельницький</span>
-        <h1>Знаю про бізнес більше, ніж <span class="gold">цифри</span></h1>
-        <p class="lead">Бухгалтерський супровід ФОП і ТОВ, юридичні послуги, ОСББ і гранти «Власна справа». Компанія «ЕленГруп», керівник Олена: бухгалтер і юрист в одній особі.</p>
-        <div class="btns">
+        <span class="eyebrow" data-in style="--i:0"><span>Бухгалтер і юрист · Хмельницький</span></span>
+        <h1 data-in style="--i:1">Знаю про бізнес більше, ніж <em>цифри</em></h1>
+        <p class="lead" data-in style="--i:2">Бухгалтерський супровід ФОП і ТОВ, юридичні послуги, ОСББ і гранти «Власна справа». Компанія «ЕленГруп», керівник Олена: бухгалтер і юрист в одній особі.</p>
+        <div class="btns" data-in style="--i:3">
           <a class="btn btn--gold" href="#forma">Безкоштовна консультація<Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href={url('hranty/')}><Icon name="gift" />Гранти «Власна справа»</a>
+          <a class="btn btn--ghost" href={url('hranty/')}>Гранти «Власна справа»</a>
         </div>
-        <div class="stats">
+        <div class="stats" data-in style="--i:4">
           <div class="stat"><b>2010</b><span>працюємо з цього року</span></div>
           <div class="stat"><b>1000+</b><span>клієнтів</span></div>
-          <div class="stat"><b>2×</b><span>самі отримали грант «Власна справа»</span></div>
+          <div class="stat"><b>12+</b><span>років Олена в обліку</span></div>
         </div>
       </div>
-      <div class="photo hero__photo">
-        <img src={url('img/h-olena.webp')} width="1000" height="1192" alt="Олена, керівник ЕленГруп" fetchpriority="high" />
+      <div class="hero__media" data-in style="--i:2">
+        <div class="photo hero__photo">
+          <Img name="h-olena.webp" alt="Олена, керівник ЕленГруп" sizes="(max-width: 900px) 92vw, 40vw" eager />
+        </div>
+        <Seal text="двічі отримала грант · власна справа · " center="2×" />
       </div>
     </div>
   </section>
 
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__row">
+      {[0, 1].map(() => <>
+        <span>Супровід ФОП</span><span>звітність під ключ</span><span>ТОВ і зарплата</span><span>ОСББ</span>
+        <span>Юридичний супровід</span><span>аудит кабінету</span><span>Гранти «Власна справа»</span><span>фінмоніторинг</span>
+      </>)}
+    </div>
+  </div>
+
   <!-- ПОСЛУГИ -->
-  <section class="sec" id="posluhy">
+  <section class="sec sec--tight-top" id="posluhy">
     <div class="wrap">
-      <SectionHead eyebrow="Послуги і ціни" icon="calc" title="Бухгалтерія і право для ФОП, ТОВ та ОСББ">
+      <SectionHead num="01" eyebrow="Послуги і ціни" title="Бухгалтерія і право <em>для ФОП, ТОВ та ОСББ</em>">
         Де ціни не вказані, вартість назвемо після короткої розмови.
       </SectionHead>
       <Carousel label="Послуги і ціни" perView={[3, 2, 1.12]}>
         {services.map((s) => (
           <article class="card card--flush service">
-            <div class="card__media"><img src={url(`img/${s.img}`)} alt="" loading="lazy" /></div>
+            <div class="card__media"><Img name={s.img} sizes="(max-width: 640px) 85vw, (max-width: 960px) 45vw, 380px" /></div>
             <div class="card__body">
               <h3>{s.title}</h3>
               <ul class="checklist">{s.items.map((i) => <li>{i}</li>)}</ul>
@@ -121,7 +135,7 @@ const faq = [
           </article>
         ))}
         <article class="card card--dark card--flush service">
-          <div class="card__media"><img src={url('img/s-grant.webp')} alt="" loading="lazy" /></div>
+          <div class="card__media"><Img name="s-grant.webp" sizes="(max-width: 640px) 85vw, (max-width: 960px) 45vw, 380px" /></div>
           <div class="card__body">
             <h3>Гранти «Власна справа»</h3>
             <ul class="checklist">
@@ -139,14 +153,14 @@ const faq = [
   </section>
 
   <!-- ПЕРЕВІРКА -->
-  <section class="sec sec--sand2" id="perevirka">
+  <section class="sec sec--sand2 sheet" id="perevirka">
     <div class="wrap split split--top">
       <div>
-        <SectionHead eyebrow="Перевірка" icon="shield" title="Перевірте бізнес заздалегідь, а не коли банк заблокує рахунок">
+        <SectionHead num="02" eyebrow="Перевірка бізнесу" title="Перевірте бізнес <em>заздалегідь,</em> а не коли банк заблокує рахунок">
           Уявіть: відкриваєте банківський застосунок, а гроші заблоковані. Банк просить підтвердити походження коштів, а бізнес змушений зупинитися: зарплати, оплати, відвантаження, усе чекає.
         </SectionHead>
 
-        <div class="quiz card" data-quiz>
+        <div class="quiz card reveal" data-quiz>
           <h3>Дайте чесні відповіді на ці питання</h3>
           <ol>
             {checkQs.map((q, i) => (
@@ -162,15 +176,13 @@ const faq = [
           <p class="quiz__res" data-res>Відповідайте, щоб побачити результат.</p>
         </div>
 
-        <h3 class="what-title">Що дивимось під час перевірки</h3>
-        <div class="grid grid-2 what">
-          {checkWhat.map((w) => (
-            <div class="what__item"><span class="ico-badge"><Icon name={w.icon} /></span><div><b>{w.t}</b><p class="muted small">{w.d}</p></div></div>
-          ))}
-        </div>
+        <h3 class="what-title reveal">Що дивимось під час перевірки</h3>
+        <ol class="numlist reveal">
+          {checkWhat.map((w) => <li><b>{w.t}</b><p>{w.d}</p></li>)}
+        </ol>
       </div>
-      <div class="check-side">
-        <div class="photo check-photo"><img src={url('img/c-bank.webp')} alt="Олена розповідає про блокування рахунків" loading="lazy" /></div>
+      <div class="check-side reveal">
+        <div class="photo check-photo"><Img name="c-bank.webp" alt="Олена розповідає про блокування рахунків" sizes="(max-width: 900px) 92vw, 560px" /></div>
         <LeadForm
           kind="check"
           title="Замовити перевірку"
@@ -186,45 +198,45 @@ const faq = [
   <!-- КЕЙС -->
   <section class="sec" id="keis">
     <div class="wrap split split--top">
-      <div class="photo case-photo reveal"><img src={url('img/k-case.webp')} alt="Олена про кейс з фіскалізацією" loading="lazy" /></div>
+      <div class="photo case-photo reveal"><Img name="k-case.webp" alt="Олена про кейс з фіскалізацією" sizes="(max-width: 900px) 92vw, 560px" /></div>
       <div>
-        <SectionHead eyebrow="Кейс з практики" icon="search" title="Жоден чек не був фіскалізований пів року">
+        <SectionHead num="03" eyebrow="Кейс з практики" title="Жоден чек не був фіскалізований <em>пів року</em>">
           Іноді одна консультація допомагає вчасно знайти проблему та уникнути значно більших наслідків.
         </SectionHead>
         <ol class="timeline">
           {caseSteps.map((s) => <li class="reveal"><b>{s.t}</b><p>{s.d}</p></li>)}
         </ol>
-        <blockquote class="quote case-quote">«Навіть найкраще програмне забезпечення не захистить ваш бізнес, якщо у вас немає компетентного бухгалтера.»<cite>Олена · імʼя клієнта не розголошується</cite></blockquote>
+        <blockquote class="quote case-quote reveal">Навіть найкраще програмне забезпечення не захистить ваш бізнес, якщо у вас немає компетентного бухгалтера.<cite>Олена · імʼя клієнта не розголошується</cite></blockquote>
       </div>
     </div>
   </section>
 
   <!-- ГРАНТ-ТИЗЕР -->
-  <section class="sec sec--dark grant-teaser">
+  <section class="sec sec--dark sheet grant-teaser">
     <div class="wrap split">
       <div>
-        <SectionHead eyebrow="«Власна справа» 2026" icon="gift" title="Грант до 2,5 млн грн: оновлені умови з 1 вересня">
+        <SectionHead num="04" eyebrow="«Власна справа» 2026" title="Грант <em>до 2,5 млн грн:</em> оновлені умови з 1 вересня">
           Програма тепер має два напрями. Для старту умову створення робочих місць скасовано. Олена сама двічі отримала цей грант і знає шлях зсередини.
         </SectionHead>
-        <div class="grid grid-2 amounts">
+        <div class="grid grid-2 amounts reveal">
           <div><span>Старт бізнесу</span><b>до 500 000 грн</b><small>базово 100 000–300 000 грн</small></div>
           <div><span>Масштабування</span><b>до 2,5 млн грн</b><small>базово 500 000 грн – 1,5 млн грн</small></div>
         </div>
-        <a class="btn btn--gold" href={url('hranty/')}>Умови, бонуси і заявка<Icon name="arrow" /></a>
+        <a class="btn btn--gold reveal" href={url('hranty/')}>Умови, бонуси і заявка<Icon name="arrow" /></a>
       </div>
-      <div class="wins">
-        <figure><img src={url('img/p-2025.webp')} alt="" loading="lazy" /><figcaption><b>250 000 грн</b>2025, на бізнес-школу</figcaption></figure>
-        <figure><img src={url('img/p-2024v.webp')} alt="" loading="lazy" /><figcaption><b>250 000 грн</b>2024, на масштабування ЕленГруп</figcaption></figure>
+      <div class="wins reveal">
+        <figure><Img name="p-2025.webp" sizes="(max-width: 900px) 45vw, 280px" /><figcaption><b>250 000 грн</b>2025, на бізнес-школу</figcaption></figure>
+        <figure><Img name="p-2024v.webp" sizes="(max-width: 900px) 45vw, 280px" /><figcaption><b>250 000 грн</b>2024, на масштабування ЕленГруп</figcaption></figure>
       </div>
     </div>
   </section>
 
   <!-- ПРО НАС -->
-  <section class="sec sec--card">
+  <section class="sec">
     <div class="wrap split">
-      <div class="photo about-photo reveal"><img src={url('img/a-team.webp')} alt="Команда ЕленГруп" loading="lazy" /></div>
-      <div class="about">
-        <SectionHead eyebrow="Про нас" icon="users" title="Бухгалтер і юрист в одній команді" />
+      <div class="photo about-photo reveal"><Img name="a-team.webp" alt="Команда ЕленГруп" sizes="(max-width: 900px) 92vw, 560px" /></div>
+      <div class="about reveal">
+        <SectionHead num="05" eyebrow="Про нас" title="Бухгалтер і юрист <em>в одній команді</em>" />
         <p>Олена понад 12 років у бухгалтерському обліку та оподаткуванні, а у 2020 році здобула освіту юриста. Тепер вона може не тільки рахувати, а й захищати, консультувати і допомагати підприємцям комплексно.</p>
         <p>У ЕленГруп немає «однієї думки». Тут є команда: ми обговорюємо, аналізуємо і знаходимо рішення, які дійсно працюють для клієнта.</p>
         <ul class="checklist">
@@ -232,7 +244,7 @@ const faq = [
           <li>Супровід без ризиків дроблення, підготовка до фінмоніторингу, а не «гасіння пожеж»</li>
           <li>Беремо все під ключ: вам навіть нікуди не треба йти</li>
         </ul>
-        <blockquote class="quote">«Я бухгалтер та юрист. Бачу бізнес не тільки в цифрах, а й у рішеннях.»<cite>Олена, керівник ЕленГруп</cite></blockquote>
+        <blockquote class="quote">Я бухгалтер та юрист. Бачу бізнес не тільки в цифрах, а й у рішеннях.<cite>Олена, керівник ЕленГруп</cite></blockquote>
       </div>
     </div>
   </section>
@@ -240,7 +252,7 @@ const faq = [
   <!-- ПРОЦЕС -->
   <section class="sec">
     <div class="wrap">
-      <SectionHead eyebrow="Як ми працюємо" icon="spark" title="Прозорий процес співпраці" />
+      <SectionHead num="06" eyebrow="Як ми працюємо" title="Прозорий процес <em>співпраці</em>" />
       <ol class="steps process">
         {process.map((s) => <li class="step step--light reveal"><h3>{s.t}</h3><p>{s.d}</p></li>)}
       </ol>
@@ -248,11 +260,11 @@ const faq = [
   </section>
 
   <!-- ГАЛЕРЕЯ -->
-  <section class="sec sec--dark">
+  <section class="sec sec--dark sheet">
     <div class="wrap">
-      <SectionHead eyebrow="Офіс і команда" icon="users" title="Живі люди, а не «один бухгалтер за столом»" />
+      <SectionHead num="07" eyebrow="Офіс і команда" title="<em>Живі люди,</em> а не «один бухгалтер за столом»" />
       <Carousel label="Фото офісу і команди" perView={[4, 3, 1.4]} dark>
-        {gallery.map((g) => <figure class="gallery__item"><img src={url(`img/${g}.webp`)} alt="" loading="lazy" /></figure>)}
+        {gallery.map((g) => <figure class="gallery__item"><Img name={`${g}.webp`} sizes="(max-width: 640px) 70vw, (max-width: 960px) 32vw, 290px" /></figure>)}
       </Carousel>
     </div>
   </section>
@@ -260,29 +272,29 @@ const faq = [
   <!-- FAQ -->
   <section class="sec">
     <div class="wrap">
-      <SectionHead eyebrow="Часті питання" icon="chat" title="Коротко про важливе" />
+      <SectionHead num="08" eyebrow="Часті питання" title="Коротко <em>про важливе</em>" />
       <Faq items={faq} />
     </div>
   </section>
 
   <!-- ФОРМА -->
-  <section class="sec sec--sand2">
+  <section class="sec sec--sand2 sheet">
     <div class="wrap split split--top">
-      <SectionHead eyebrow="Безкоштовна консультація" icon="phone" title="Розкажіть, що у вас, і Олена передзвонить">
+      <SectionHead num="09" eyebrow="Безкоштовна консультація" title="Розкажіть, що у вас, <em>і Олена передзвонить</em>">
         ФОП, ТОВ, ОСББ чи грант: залиште контакт, і ми запропонуємо рішення. Перша консультація безкоштовна.
       </SectionHead>
-      <LeadForm
+      <div class="reveal"><LeadForm
         id="forma"
         kind="consult"
         title="Записатися на консультацію"
         button="Записатися безкоштовно"
         groups={[{ name: 'topic', label: 'Тема', options: ['ФОП', 'ТОВ', 'ОСББ', 'Юридичне питання', 'Грант'] }]}
         textarea={{ name: 'msg', label: 'Коротко про ситуацію (необовʼязково)' }}
-      />
+      /></div>
     </div>
   </section>
 
-  <Contacts />
+  <Contacts num="10" />
 </Base>
 
 <script>
@@ -318,17 +330,16 @@ const faq = [
   .quiz ol { display: grid; gap: 0; counter-reset: q; }
   .quiz li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
   .yn { display: inline-flex; gap: 6px; flex: none; }
-  .yn button { min-width: 52px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14px; font-weight: 700; transition: all 0.2s; }
+  .yn button { min-width: 54px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; font-size: 14px; font-weight: 650; transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.2s var(--ease); }
+  .yn button:active { transform: scale(0.94); }
   .yn button:hover { border-color: var(--ink-3); }
   .yn button[data-v="1"][aria-pressed="true"] { background: var(--err); border-color: var(--err); color: #fff; }
   .yn button[data-v="0"][aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
-  .quiz__res { padding: 14px 16px; border-radius: var(--r-sm); background: var(--sand); font-weight: 600; font-size: 15px; }
+  .quiz__res { padding: 16px 18px; border-radius: var(--r-sm); background: var(--sand); font-weight: 600; font-size: 15px; transition: background-color 0.4s, color 0.4s; }
   .quiz__res.is-risk { background: rgba(229, 83, 75, 0.1); color: #9b2c25; }
 
-  .what-title { margin: 36px 0 16px; font-size: 20px; }
-  .what { gap: 12px; }
-  .what__item { display: flex; gap: 14px; align-items: flex-start; }
-  .what__item b { font-size: 15.5px; }
+  .what-title { margin: 44px 0 14px; font-size: 20px; }
+  .sec--tight-top { padding-top: clamp(24px, 4vw, 48px); }
 
   .check-side { display: grid; gap: 20px; position: sticky; top: calc(var(--header-h) + 24px); }
   .check-photo { aspect-ratio: 16 / 10; }
@@ -338,23 +349,25 @@ const faq = [
   @media (max-width: 900px) { .case-photo { position: static; max-width: 460px; } }
   .timeline { display: grid; gap: 0; border-left: 2px solid var(--sand-2); margin-left: 8px; }
   .timeline li { position: relative; padding: 0 0 22px 26px; }
-  .timeline li::before { content: ''; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px var(--sand); }
+  .timeline li::before { content: ''; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 5px var(--sand); }
   .timeline li:last-child::before { background: var(--green); }
   .timeline b { display: block; font-size: 17px; margin-bottom: 2px; }
   .timeline p { color: var(--ink-2); font-size: 15.5px; }
   .case-quote { margin-top: 12px; }
 
   .grant-teaser .btn { margin-top: 28px; }
-  .amounts > div { padding: 20px; border-radius: var(--r); background: var(--deep-2); border: 1px solid var(--line-d); display: grid; gap: 2px; }
+  .amounts > div { padding: 22px; border-radius: var(--r); background: rgba(255,255,255,.04); border: 1px solid var(--line-d); display: grid; gap: 2px; }
   .amounts span { font-size: 13.5px; color: var(--on-3); }
-  .amounts b { font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.03em; color: var(--gold); }
+  .amounts b { font-weight: 750; font-size: clamp(24px, 2.2vw, 30px); letter-spacing: -0.035em; color: var(--gold); line-height: 1.2; white-space: nowrap; }
   .amounts small { font-size: 13.5px; color: var(--on-2); }
   .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .wins figure { border-radius: var(--r-lg); overflow: hidden; background: var(--deep-2); border: 1px solid var(--line-d); }
-  .wins img { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
+  .wins figure { border-radius: var(--r-lg); overflow: hidden; background: rgba(255,255,255,.04); border: 1px solid var(--line-d); padding: 8px; }
+  .wins figure :global(img) { border-radius: calc(var(--r-lg) - 8px); }
+  .wins :global(img) { aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
   .wins figcaption { padding: 14px 16px; font-size: 13.5px; color: var(--on-2); }
-  .wins figcaption b { display: block; font-size: 20px; color: var(--gold); letter-spacing: -0.02em; }
-  .wins figure:nth-child(2) { margin-top: 40px; }
+  .wins figcaption b { display: block; font-weight: 750; font-size: 20px; color: var(--gold); letter-spacing: -0.01em; }
+  .wins figure:nth-child(1) { transform: rotate(-2deg); }
+  .wins figure:nth-child(2) { margin-top: 48px; transform: rotate(2deg); }
 
   .about-photo { aspect-ratio: 4 / 5; }
   .about { display: grid; gap: 18px; }
@@ -368,7 +381,8 @@ const faq = [
   @media (max-width: 1000px) { .process { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .process { grid-template-columns: 1fr; } }
 
-  .gallery__item { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: var(--deep-2); }
-  .gallery__item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
-  .gallery__item:hover img { transform: scale(1.04); }
+  .gallery__item { aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: rgba(255,255,255,.04); }
+  .gallery__item :global(picture) { height: 100%; }
+  .gallery__item :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease), opacity 0.7s var(--ease); }
+  .gallery__item:hover :global(img) { transform: scale(1.04); }
 </style>

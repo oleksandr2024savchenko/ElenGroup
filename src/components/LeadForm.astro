@@ -2,6 +2,7 @@
 // Універсальна форма заявки. Відправку (Telegram-бот) підключимо окремим кроком:
 // зараз форма показує повідомлення з телефоном замість відправки.
 import { site } from '../data/site.js';
+import Icon from './Icon.astro';
 interface Group { name: string; label: string; options: string[] }
 interface Props {
   id?: string;
@@ -61,11 +62,13 @@ const phone = site.phones[0];
         ))}
       </div>
     </fieldset>
-    <button class="btn btn--green btn--block" type="submit">{button}</button>
-    <p class="form__status" role="status" data-status>
-      Онлайн-заявки підключаємо найближчим часом. Поки що зателефонуйте або напишіть:
-      <a href={`tel:${phone.tel}`}>{phone.display}</a>.
-    </p>
+    <button class="btn btn--green btn--block" type="submit">{button}<Icon name="arrow" /></button>
+    <div class="form__status" role="status" data-status>
+      <div><p>
+        Онлайн-заявки підключаємо найближчим часом. Поки що зателефонуйте або напишіть:
+        <a href={`tel:${phone.tel}`}>{phone.display}</a>.
+      </p></div>
+    </div>
     <p class="form__hint">Натискаючи кнопку, ви погоджуєтесь на обробку контактних даних.</p>
   </form>
 </div>

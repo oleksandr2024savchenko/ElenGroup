@@ -1,10 +1,11 @@
 ---
-import Icon from './Icon.astro';
-interface Props { eyebrow?: string; icon?: string; title: string; center?: boolean; tag?: 'h1' | 'h2' }
-const { eyebrow, icon, title, center = false, tag: Tag = 'h2' } = Astro.props;
+// Заголовок розділу. num — порядковий номер розділу («01»), eyebrow — коротка назва.
+// У title можна виділити слово через <em>…</em> — воно стане курсивом із засічками.
+interface Props { num?: string; eyebrow?: string; icon?: string; title: string; center?: boolean; tag?: 'h1' | 'h2' }
+const { num, eyebrow, title, center = false, tag: Tag = 'h2' } = Astro.props;
 ---
-<header class:list={['sec-head', { 'sec-head--center': center }]}>
-  {eyebrow && <span class="eyebrow">{icon && <Icon name={icon} />}{eyebrow}</span>}
+<header class:list={['sec-head', 'reveal', { 'sec-head--center': center }]}>
+  {eyebrow && <span class="eyebrow">{num && <b>{num}</b>}<span>{eyebrow}</span></span>}
   <Tag set:html={title} />
   {Astro.slots.has('default') && <p class="lead"><slot /></p>}
 </header>

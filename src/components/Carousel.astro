@@ -27,8 +27,8 @@ const [d, t, m] = perView;
   .carousel__track {
     display: grid; grid-auto-flow: column; gap: var(--gap);
     grid-auto-columns: calc((100% - (var(--pv) - 1) * var(--gap)) / var(--pv));
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
-    scrollbar-width: none; padding-block: 6px 18px;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    scrollbar-width: none; padding-block: 10px 22px;
     /* на телефоні карусель виходить за поля, щоб було видно край наступної картки */
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
   }
